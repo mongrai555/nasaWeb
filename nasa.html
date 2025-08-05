@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ภาพดวงดาวจาก NASA ตามวันเกิด</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-blue-100 text-gray-800 flex flex-col items-center min-h-screen py-10">
+
+  <h1 class="text-3xl font-bold text-blue-900 mb-6">ดวงดาวในวันที่คุณเกิด (จาก NASA)</h1>
+
+  <div class="bg-white p-6 rounded shadow-md w-full max-w-md">
+    <label for="birthdate" class="block mb-2 font-semibold">กรุณาเลือกวันเดือนปีเกิดของคุณ:</label>
+    <input type="date" id="birthdate" class="w-full p-2 border border-blue-300 rounded mb-4" max="" />
+
+    <button onclick="getNasaImage()" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded w-full">
+      แสดงภาพดวงดาว
+    </button>
+
+    <p id="error" class="text-red-500 mt-4 font-medium hidden"></p>
+  </div>
+
+  <div id="result" class="mt-10 w-full max-w-3xl text-center hidden">
+    <h2 class="text-xl font-bold text-blue-800 mb-4" id="title"></h2>
+    <img id="image" src="" alt="NASA APOD" class="mx-auto max-w-full rounded shadow mb-4" />
+    <p id="description" class="text-gray-700"></p>
+  </div>
+
+  <script>
+    // กำหนดวันสูงสุดเป็นวันนี้
+    const today = new Date().toISOString().split("T")[0];
+    document.getElementById("birthdate").max = today;
+
+    async function getNasaImage() {
+      const date = document.getElementById("birthdate").value;
+      const errorEl = document.getElementById("error");
+      const resultEl = document.getElementById("result");
+      errorEl.classList.add("hidden");
+      resultEl.classList.add("hidden");
+
+      if (!date) {
+        errorEl.textContent = "กรุณาเลือกวันเกิดก่อน";
+        errorEl.classList.remove("hidden");
+        return;
+      }
+
+      if (date > today) {
+        errorEl.textContent = "ไม่สามารถเลือกวันที่ในอนาคตได้";
+        errorEl.classList.remove("hidden");
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://api.nasa.gov/planetary/apod?api_key=94331362-dea7-4e92-891f-9f9817f893ab&date=${date}`);
+        const data = await res.json();
+
+        if (data.media_type !== "image") {
+          errorEl.textContent = "ขออภัย วันเกิดของคุณไม่มีภาพ (อาจเป็นวิดีโอ)";
+          errorEl.classList.remove("hidden");
+          return;
+        }
+
+        document.getElementById("title").textContent = data.title;
+        document.getElementById("image").src = data.url;
+        document.getElementById("description").textContent = data.explanation;
+        resultEl.classList.remove("hidden");
+
+      } catch (err) {
+        errorEl.textContent = "เกิดข้อผิดพลาดในการโหลดข้อมูลจาก NASA";
+        errorEl.classList.remove("hidden");
+      }
+    }
+  </script>
+
+</body>
+</html>
